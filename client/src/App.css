@@ -703,9 +703,9 @@ html, body {
 
 @media (max-width: 1024px) {
     .game-layout-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         grid-template-rows: auto auto auto auto auto auto;
-        justify-items: center;
+        justify-items: stretch;
     }
 
     .left-sidebar {
@@ -718,7 +718,18 @@ html, body {
     .game-board-area {
         grid-column: 1 / 2;
         grid-row: 2 / 3;
-        min-width: unset;
+        width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+        justify-content: flex-start;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .game-board-area .grid {
+        width: max-content;
+        max-width: none;
+        flex-shrink: 0;
+        margin-inline: auto;
     }
 
     .right-sidebar {

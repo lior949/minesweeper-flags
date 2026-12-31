@@ -129,6 +129,7 @@ function App() {
 
   const socketRef = useRef(null); 
   const pendingTileClickRef = useRef(null);
+  const gameBoardAreaRef = useRef(null);
   const [isSocketConnected, setIsSocketConnected] = useState(false); 
 
   const prevScoresRef = useRef({ 1: 0, 2: 0 });
@@ -279,6 +280,13 @@ function App() {
     }
     return () => clearInterval(replayTimerRef.current);
   }, [isReplayAutoPlaying, replayData]);
+
+  useEffect(() => {
+    const boardArea = gameBoardAreaRef.current;
+    if (boardArea) {
+      boardArea.scrollLeft = Math.max(0, (boardArea.scrollWidth - boardArea.clientWidth) / 2);
+    }
+  }, [gameId]);
 
   const requestGameReplay = (gameIdToReplay) => {
     if (socketRef.current && socketRef.current.connected) {
@@ -1670,7 +1678,7 @@ function App() {
     )}
 </div>
 
-                    <div className="game-board-area">
+                    <div className="game-board-area" ref={gameBoardAreaRef}>
                         <div
                             className="grid"
                             style={{
