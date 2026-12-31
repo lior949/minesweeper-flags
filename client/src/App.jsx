@@ -1007,14 +1007,6 @@ function App() {
       addGameMessage("Server", `Tile clicked at (${x},${y}).`, false); 
       const clickStartTime = performance.now(); 
 
-      setBoard(prevBoard => {
-        const newBoard = prevBoard.map(row => row.map(tile => ({ ...tile })));
-        if (newBoard[y] && newBoard[y][x]) {
-          clientRevealRecursive(newBoard, x, y, playerNumber);
-        }
-        return newBoard;
-      });
-
       setLastClickedTile(prev => ({ ...prev, [playerNumber]: { x, y } }));
       socketRef.current.emit("tile-click", { gameId, x, y, clickStartTime });
       
