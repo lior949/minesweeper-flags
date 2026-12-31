@@ -1199,10 +1199,12 @@ function App() {
       const flagColor = tile.ownerTeam === 1 ? "red" : "blue";
 
       return (
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={flagColor} width="24px" height="24px">
-          <path d="M0 0h24v24H0z" fill="none"/>
-          <path d="M14.4 6L14 4H5V20h2v-7h5.6l.4 2h7V6z"/>
-        </svg>
+        <div className="tile hidden"> 
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={flagColor} width="24px" height="24px">
+            <path d="M0 0h24v24H0z" fill="none"/>
+            <path d="M14.4 6L14 4H5V20h2v-7h5.6l.4 2h7V6z"/>
+          </svg>
+        </div>
       );
     }
     
@@ -1680,8 +1682,7 @@ function App() {
                         <div
                             className="grid"
                             style={{
-                              "--board-columns": board[0]?.length || 0,
-                              "--board-rows": board.length,
+                              gridTemplateColumns: `repeat(${board[0]?.length || 0}, 40px)`,
                             }}
                             onMouseMove={playerNumber !== 0 && bombMode ? handleMouseMoveOnGrid : null}
                             onMouseLeave={playerNumber !== 0 && bombMode ? handleMouseLeaveGrid : null}
@@ -1700,7 +1701,7 @@ function App() {
                                     className={`tile ${
                                       isUnrevealedEndGameMine 
                                         ? "unrevealed-mine-cell" 
-                                        : tile.revealed && !(tile.isMine && tile.ownerTeam) ? "revealed" : "hidden"
+                                        : tile.revealed ? "revealed" : "hidden"
                                     } ${tile.isMine && tile.revealed ? "mine" : ""} ${
                                       lastClickedTile[1]?.x === x && lastClickedTile[1]?.y === y ? "last-clicked-p1" : ""
                                     } ${
