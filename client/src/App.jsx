@@ -1363,7 +1363,7 @@ function App() {
   const activeReplayStateInLobby = replayData ? buildReplayStateAtStep(replayMoveIndex) : null;
 
   return (
-    <div className="lobby lobby-home">
+    <div className="lobby">
         {message && !message.includes("Error") && <p className="app-message" style={{color: 'green'}}>{message}</p>}
         {message && message.includes("Error") && <p className="app-message" style={{color: 'red'}}>{message}</p>}
 
