@@ -648,6 +648,7 @@ html, body {
 }
 
 .game-board-area .grid {
+    grid-template-columns: repeat(var(--board-columns), 40px);
     margin: 0 auto;
 }
 
@@ -726,10 +727,24 @@ html, body {
     }
 
     .game-board-area .grid {
-        width: max-content;
-        max-width: none;
+        grid-template-columns: repeat(var(--board-columns), minmax(0, 1fr));
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
         flex-shrink: 0;
         margin-inline: auto;
+    }
+
+    .game-board-area .tile {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+        font-size: clamp(0.9rem, 3.4vw, 1.6em) !important;
+    }
+
+    .game-board-area .tile svg {
+        width: 80% !important;
+        height: 80% !important;
     }
 
     .right-sidebar {

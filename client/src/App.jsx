@@ -1682,7 +1682,7 @@ function App() {
                         <div
                             className="grid"
                             style={{
-                              gridTemplateColumns: `repeat(${board[0]?.length || 0}, 40px)`,
+                              "--board-columns": board[0]?.length || 0,
                             }}
                             onMouseMove={playerNumber !== 0 && bombMode ? handleMouseMoveOnGrid : null}
                             onMouseLeave={playerNumber !== 0 && bombMode ? handleMouseLeaveGrid : null}
