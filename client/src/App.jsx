@@ -128,6 +128,7 @@ function App() {
   const [message, setMessage] = useState("");
 
   const socketRef = useRef(null); 
+  const pendingTileClickRef = useRef(null);
   const [isSocketConnected, setIsSocketConnected] = useState(false); 
 
   const prevScoresRef = useRef({ 1: 0, 2: 0 });
@@ -406,6 +407,7 @@ function App() {
             });
 
             socketRef.current.on('disconnect', () => {
+              pendingTileClickRef.current = null;
               setIsSocketConnected(false);
               showMessage("Disconnected from server. Please refresh or try again.");
               addGameMessage("Server", "Disconnected from server.", true);
@@ -503,6 +505,7 @@ function App() {
             });
 
             socketRef.current.on("game-start", (data) => {
+              pendingTileClickRef.current = null;
               setGameId(data.gameId);
               setPlayerNumber(data.playerNumber);
               setBoard(JSON.parse(data.board));
@@ -534,6 +537,7 @@ function App() {
             });
 
             socketRef.current.on("board-update", (game) => {
+              pendingTileClickRef.current = null;
               setBoard(JSON.parse(game.board));
               setTurn(game.turn);
               setScores(game.scores);
@@ -618,6 +622,7 @@ function App() {
             });
 
             socketRef.current.on("game-restarted", (data) => {
+              pendingTileClickRef.current = null;
               addGameMessage("Server", "Game restarted due to first click on blank tile!", false);
               setGameId(data.gameId);
               setPlayerNumber(data.playerNumber);
@@ -963,6 +968,7 @@ function App() {
 
   const handleClick = (x, y) => {
     if (!gameId || gameOver || !isSocketConnected || playerNumber === 0) return;
+    if (pendingTileClickRef.current) return;
 
     if (bombMode) { 
       const MIN_COORD = 2; 
@@ -1006,9 +1012,38 @@ function App() {
     } else if (playerNumber === turn && !gameOver) {
       addGameMessage("Server", `Tile clicked at (${x},${y}).`, false); 
       const clickStartTime = performance.now(); 
+      const previousLastClickedTile = lastClickedTile;
+      const pendingClick = { x, y, gameId };
 
+      pendingTileClickRef.current = pendingClick;
       setLastClickedTile(prev => ({ ...prev, [playerNumber]: { x, y } }));
-      socketRef.current.emit("tile-click", { gameId, x, y, clickStartTime });
+      socketRef.current.timeout(10000).emit(
+        "tile-click",
+        { gameId, x, y, clickStartTime },
+        (error, response) => {
+          if (pendingTileClickRef.current !== pendingClick) return;
+
+          if (error || !response?.accepted) {
+            pendingTileClickRef.current = null;
+            setLastClickedTile(previousLastClickedTile);
+            if (response?.error) {
+              addGameMessage("Server", response.error, true);
+            } else if (error) {
+              addGameMessage("Server", "Move confirmation timed out. Please try again.", true);
+            }
+            return;
+          }
+
+          if (response.preview) {
+            setBoard(prevBoard => {
+              if (!prevBoard[y]?.[x]) return prevBoard;
+              const boardCopy = prevBoard.map(row => row.map(tile => ({ ...tile })));
+              clientRevealRecursive(boardCopy, x, y, playerNumber);
+              return boardCopy;
+            });
+          }
+        }
+      );
       
     } else if (playerNumber !== turn) {
         addGameMessage("Server", "It's not your turn!", true); 
@@ -1053,6 +1088,7 @@ function App() {
   };
 
   const backToLobby = () => {
+    pendingTileClickRef.current = null;
     if (gameId && socketRef.current && socketRef.current.connected) {
         socketRef.current.emit("leave-game", { gameId });
     } else if (!isSocketConnected) {
@@ -1094,6 +1130,7 @@ function App() {
   };
 
   const logout = async () => {
+    pendingTileClickRef.current = null;
     try {
       await fetch("https://minesweeper-flags-backend.onrender.com/logout", {
         method: "GET",

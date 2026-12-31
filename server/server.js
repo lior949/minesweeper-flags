@@ -2053,9 +2053,13 @@ socket.on("invite-player", async ({ targetSocketIds, gameType }) => {
   });
 
 
-socket.on("tile-click", async ({ gameId, x, y, clickStartTime }) => {
+socket.on("tile-click", async ({ gameId, x, y, clickStartTime }, acknowledge) => {
+    const respond = (result) => {
+        if (typeof acknowledge === "function") acknowledge(result);
+    };
     const game = games[gameId];
     if (!game || game.gameOver) {
+        respond({ accepted: false, error: "This game is no longer active." });
         return;
     }
     game.clickStartTime = clickStartTime;
@@ -2064,6 +2068,7 @@ socket.on("tile-click", async ({ gameId, x, y, clickStartTime }) => {
     const userId = user ? (user.id || socket.request.user?.id) : null;
     
     if (!userId) {
+        respond({ accepted: false, error: "Authentication required to make moves." });
         socket.emit("game-error", "Authentication required to make moves.");
         return;
     }
@@ -2076,6 +2081,7 @@ socket.on("tile-click", async ({ gameId, x, y, clickStartTime }) => {
 
     if (!player || !isPlayersTurn) {
         console.warn(`[Turn Block] Player ${player?.name || userId} tried to play out of turn. Current turn: ${game.turn}`);
+        respond({ accepted: false, error: "It's not your turn!" });
         socket.emit("game-error", "It's not your turn!");
         return;
     }
@@ -2083,12 +2089,16 @@ socket.on("tile-click", async ({ gameId, x, y, clickStartTime }) => {
     player.socketId = socket.id;
     userSocketMap[userId] = socket.id;
 
-    const tile = game.board[y][x];
-    if (tile.revealed || tile.flagged) {
+    const tile = game.board[y]?.[x];
+    if (!tile || tile.revealed || tile.flagged) {
+        respond({ accepted: false, error: "That tile is no longer available." });
         return; // מונע לחלוטין לחיצה חוזרת על משבצת שכבר נחשפה!
     }
 
     game.lastClickedTile = { ...game.lastClickedTile, [player.number]: { x, y } };
+    const isBlankTile = !tile.isMine && tile.adjacentMines === 0;
+    const noFlagsRevealedYet = game.scores[1] === 0 && game.scores[2] === 0;
+    const restartsOnFirstBlankTile = isBlankTile && noFlagsRevealedYet;
 
     if (tile.isMine) {
         tile.revealed = true;
@@ -2117,10 +2127,7 @@ socket.on("tile-click", async ({ gameId, x, y, clickStartTime }) => {
             }, 1000 * 60 * 60);
         }
     } else { 
-        const isBlankTile = tile.adjacentMines === 0;
-        const noFlagsRevealedYet = game.scores[1] === 0 && game.scores[2] === 0;
-
-        if (isBlankTile && noFlagsRevealedYet) {
+        if (restartsOnFirstBlankTile) {
             game.board = generateBoard();
             game.scores = { 1: 0, 2: 0 };
             game.bombsUsed = { 1: false, 2: false };
@@ -2130,6 +2137,7 @@ socket.on("tile-click", async ({ gameId, x, y, clickStartTime }) => {
             game.messages = [];
 
             const serializedBoard = JSON.stringify(game.board);
+            respond({ accepted: true, preview: false });
             if (!game.moves) game.moves = [];
             game.moves.push({
                 type: 'restart',
@@ -2212,6 +2220,10 @@ socket.on("tile-click", async ({ gameId, x, y, clickStartTime }) => {
             processAiTurn(gameId);
         }
     }
+
+    respond({ accepted: true, preview: true });
+    // Flush the validated move acknowledgment before sending the full board update.
+    await new Promise(resolve => setImmediate(resolve));
 
     const cachedBoardString = JSON.stringify(game.board);
 
