@@ -387,24 +387,6 @@ html, body {
     box-shadow: 0 0 10px rgba(255, 69, 0, 0.7);
 }
 
-.tile.last-clicked-p1,
-.tile.last-clicked-p3,
-.tile.last-clicked-p1 .tile.hidden,
-.tile.last-clicked-p3 .tile.hidden {
-    box-shadow: inset 0 0 0 4px #8B0000 !important;
-    animation: none !important;
-    transition: none !important;
-}
-
-.tile.last-clicked-p2,
-.tile.last-clicked-p4,
-.tile.last-clicked-p2 .tile.hidden,
-.tile.last-clicked-p4 .tile.hidden {
-    box-shadow: inset 0 0 0 4px #00008B !important;
-    animation: none !important;
-    transition: none !important;
-}
-
 @keyframes pulse-red {
     0% { box-shadow: 0 0 8px rgba(255, 0, 0, 0.6); }
     100% { box-shadow: 0 0 15px rgba(255, 0, 0, 1); }
@@ -740,6 +722,7 @@ html, body {
         height: auto;
         aspect-ratio: 1;
         font-size: clamp(0.9rem, 3.4vw, 1.6em) !important;
+        touch-action: manipulation;
     }
 
     .game-board-area .tile svg {

@@ -1703,14 +1703,7 @@ function App() {
                                         ? "unrevealed-mine-cell" 
                                         : tile.revealed ? "revealed" : "hidden"
                                     } ${tile.isMine && tile.revealed ? "mine" : ""} ${
-                                      lastClickedTile[1]?.x === x && lastClickedTile[1]?.y === y ? "last-clicked-p1" : ""
-                                    } ${
-                                      lastClickedTile[2]?.x === x && lastClickedTile[2]?.y === y ? "last-clicked-p2" : ""
-                                    } ${
-                                      gameType === '2v2' && lastClickedTile[3]?.x === x && lastClickedTile[3]?.y === y ? "last-clicked-p3" : ""
-                                    } ${
-                                      gameType === '2v2' && lastClickedTile[4]?.x === x && lastClickedTile[4]?.y === y ? "last-clicked-p4" : ""
-                                    } ${isHighlighted ? "highlighted-bomb-area" : ""
+                                      isHighlighted ? "highlighted-bomb-area" : ""
                                     }`}
                                     onClick={playerNumber !== 0 ? () => handleClick(x, y) : null} 
                                   >
