@@ -1013,10 +1013,26 @@ function App() {
       addGameMessage("Server", `Tile clicked at (${x},${y}).`, false); 
       const clickStartTime = performance.now(); 
       const previousLastClickedTile = lastClickedTile;
-      const pendingClick = { x, y, gameId };
+      const clickedTile = board[y]?.[x];
+      const isFirstBlankTile = clickedTile &&
+        !clickedTile.isMine &&
+        clickedTile.adjacentMines === 0 &&
+        scores[1] === 0 &&
+        scores[2] === 0;
+      const pendingClick = { x, y, gameId, previousBoard: board };
 
       pendingTileClickRef.current = pendingClick;
       setLastClickedTile(prev => ({ ...prev, [playerNumber]: { x, y } }));
+      if (clickedTile && !clickedTile.revealed && !clickedTile.flagged && !isFirstBlankTile) {
+        setBoard(prevBoard => {
+          if (!prevBoard[y]?.[x] || prevBoard[y][x].revealed || prevBoard[y][x].flagged) {
+            return prevBoard;
+          }
+          const boardCopy = prevBoard.map(row => row.map(tile => ({ ...tile })));
+          clientRevealRecursive(boardCopy, x, y, playerNumber);
+          return boardCopy;
+        });
+      }
       socketRef.current.timeout(10000).emit(
         "tile-click",
         { gameId, x, y, clickStartTime },
@@ -1025,6 +1041,7 @@ function App() {
 
           if (error || !response?.accepted) {
             pendingTileClickRef.current = null;
+            setBoard(pendingClick.previousBoard);
             setLastClickedTile(previousLastClickedTile);
             if (response?.error) {
               addGameMessage("Server", response.error, true);
@@ -1032,15 +1049,6 @@ function App() {
               addGameMessage("Server", "Move confirmation timed out. Please try again.", true);
             }
             return;
-          }
-
-          if (response.preview) {
-            setBoard(prevBoard => {
-              if (!prevBoard[y]?.[x]) return prevBoard;
-              const boardCopy = prevBoard.map(row => row.map(tile => ({ ...tile })));
-              clientRevealRecursive(boardCopy, x, y, playerNumber);
-              return boardCopy;
-            });
           }
         }
       );
