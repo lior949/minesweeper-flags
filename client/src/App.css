@@ -312,13 +312,17 @@ html, body {
   transition: filter 0.1s ease;
 }
 
+.tile.hidden.mine {
+  box-shadow: none;
+}
+
 .tile.hidden:hover {
   filter: brightness(1.1); /* Slightly brightens the image on hover */
 }
 
 .app-game-container .tile.revealed { 
   background-color: #FFFF00;
-  border: 1px solid #CCC;
+  border: 1px solid transparent;
   color: #333;
   transition: none;
 }
@@ -728,8 +732,10 @@ html, body {
 
     .game-board-area .grid {
         grid-template-columns: repeat(var(--board-columns), minmax(0, 1fr));
+        grid-template-rows: repeat(var(--board-rows), minmax(0, 1fr));
         width: 100%;
         max-width: 100%;
+        aspect-ratio: 1;
         box-sizing: border-box;
         flex-shrink: 0;
         margin-inline: auto;
@@ -737,8 +743,9 @@ html, body {
 
     .game-board-area .tile {
         width: 100%;
-        height: auto;
+        height: 100%;
         aspect-ratio: 1;
+        min-height: 0;
         font-size: clamp(0.9rem, 3.4vw, 1.6em) !important;
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
