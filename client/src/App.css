@@ -458,6 +458,7 @@ html, body {
     font-size: 0.9em;
     display: flex;
     flex-direction: column;
+    color: #000;
 }
 
 .my-message {
@@ -475,13 +476,13 @@ html, body {
 }
 
 .message strong {
-    color: #0056b3;
+    color: #000;
     margin-bottom: 2px;
 }
 
 .timestamp {
     font-size: 0.7em;
-    color: #777;
+    color: #000;
     margin-top: 2px;
     display: block;
 }
@@ -489,13 +490,13 @@ html, body {
 .message.error-message {
     background-color: #ffcccc;
     border: 1px solid #ff9999;
-    color: #cc0000;
+    color: #000;
     font-weight: bold;
 }
 .message.server-message {
     background-color: #e0f2f7;
     border: 1px solid #b3e0ed;
-    color: #007bff;
+    color: #000;
     font-style: italic;
     text-align: center;
 }
